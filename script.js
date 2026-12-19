@@ -1,3 +1,4 @@
+
 /* =========================================
    DJ DAMNNRAY FESTIVAL
    Laser • Fireworks • Audio Visualizer • Firebase Comments
@@ -399,7 +400,7 @@ music?.addEventListener("error", () => {
 ========================================= */
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCFrAFxKqMeqroiHZIXp63WtFNdNwSfZo",
+  apiKey: "AIzaSyCFrAFxKqXMeqroiHZIXp63WtFNdNwSfZo",
   authDomain: "dj-damnnray-festival.firebaseapp.com",
   projectId: "dj-damnnray-festival",
   storageBucket: "dj-damnnray-festival.firebasestorage.app",
