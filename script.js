@@ -314,7 +314,6 @@ async function startFestival() {
 
     music.volume = 1;
 
-    // Putar musik langsung saat tombol ditekan.
     await music.play();
 
     if (buttonText) {
@@ -327,7 +326,6 @@ async function startFestival() {
 
     startButton?.classList.add("is-playing");
 
-    // Visualizer tambahan, tidak boleh menggagalkan pemutaran musik.
     try {
       const AudioContextClass =
         window.AudioContext || window.webkitAudioContext;
@@ -350,7 +348,7 @@ async function startFestival() {
         await audioContext.resume();
       }
     } catch (visualError) {
-      console.warn("Visualizer tidak dapat diaktifkan:", visualError);
+      console.warn("Visualizer error:", visualError);
 
       if (mediaSource && audioContext) {
         try {
@@ -366,13 +364,11 @@ async function startFestival() {
   } catch (error) {
     console.error("Festival audio error:", error);
 
-    if (buttonText) {
-      buttonText.textContent = "TRY AGAIN";
-    }
+    if (buttonText) buttonText.textContent = "TRY AGAIN";
 
     if (musicStatus) {
       musicStatus.textContent =
-        `Musik gagal diputar (${error.name || "Error"}). ${error.message || "Periksa file musik."}`;
+        `Musik gagal diputar: ${error.message || error.name}`;
     }
   } finally {
     if (startButton) startButton.disabled = false;
@@ -427,7 +423,7 @@ async function setupComments() {
 
   if (!form || !nameInput || !messageInput ||
       !submitButton || !status || !list || !count) {
-    console.warn("Elemen komentar tidak ditemukan.");
+    console.error("Elemen komentar tidak ditemukan di HTML.");
     return;
   }
 
@@ -436,6 +432,8 @@ async function setupComments() {
   };
 
   try {
+    setStatus("Menghubungkan ke Firebase...");
+
     const [appSdk, authSdk, firestoreSdk] = await Promise.all([
       import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"),
       import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js"),
@@ -446,9 +444,6 @@ async function setupComments() {
     const auth = authSdk.getAuth(app);
     const db = firestoreSdk.getFirestore(app);
 
-    setStatus("Menghubungkan ke festival...");
-
-    // Tunggu Firebase memulihkan sesi pengunjung sebelumnya.
     await auth.authStateReady();
 
     let user = auth.currentUser;
@@ -459,7 +454,7 @@ async function setupComments() {
     }
 
     if (!user) {
-      throw new Error("Gagal membuat sesi pengunjung.");
+      throw new Error("Autentikasi pengunjung gagal.");
     }
 
     const commentsRef = firestoreSdk.collection(db, "comments");
@@ -470,7 +465,7 @@ async function setupComments() {
       firestoreSdk.limit(50)
     );
 
-    setStatus("Terhubung! Kamu bisa meninggalkan komentar.");
+    setStatus("Firebase terhubung! Silakan tinggalkan komentar.");
 
     const unsubscribe = firestoreSdk.onSnapshot(
       commentsQuery,
@@ -524,8 +519,8 @@ async function setupComments() {
         });
       },
       (error) => {
-        console.error("Firestore read error:", error);
-        setStatus("Gagal memuat komentar. Coba muat ulang halaman.");
+        console.error("Firestore listener error:", error);
+        setStatus(`Gagal membaca komentar: ${error.code || error.message}`);
       }
     );
 
@@ -571,26 +566,24 @@ async function setupComments() {
         lastSubmit = Date.now();
         messageInput.value = "";
 
-        setStatus("Komentar berhasil dikirim! Terima kasih! 🎉");
+        setStatus("Komentar berhasil dikirim! 🎉");
 
       } catch (error) {
         console.error("Comment submit error:", error);
-        setStatus("Komentar gagal dikirim. Coba lagi nanti.");
+        setStatus(`Gagal mengirim komentar: ${error.code || error.message}`);
 
       } finally {
         submitButton.disabled = false;
       }
     });
 
-    window.addEventListener("pagehide", () => {
-      unsubscribe();
-    }, { once: true });
+    window.addEventListener("pagehide", unsubscribe, { once: true });
 
   } catch (error) {
     console.error("Firebase setup error:", error);
 
     setStatus(
-      "Kolom komentar belum terhubung. Periksa koneksi dan pengaturan Firebase."
+      `Firebase gagal terhubung: ${error.code || error.message || "Periksa konfigurasi."}`
     );
   }
 }
