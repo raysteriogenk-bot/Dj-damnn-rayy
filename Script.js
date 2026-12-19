@@ -1,494 +1,442 @@
 
-/* ==========================================================
+/* =========================================
    DJ DAMNNRAY FESTIVAL
-   Audio Reactive Lasers + Fireworks + Firebase Comments
-   ========================================================== */
+   Laser • Fireworks • Audio Visualizer • Firebase Comments
+========================================= */
 
 const $ = (id) => document.getElementById(id);
 
-// ELEMENTS
-const audio = $('music');
-const startButton = $('startButton');
-const buttonText = $('buttonText');
-const musicStatus = $('musicStatus');
+const music = $("music");
+const startButton = $("startButton");
+const buttonText = $("buttonText");
+const musicStatus = $("musicStatus");
 
-const laserCanvas = $('lasers');
-const fireCanvas = $('fireworks');
-const visualCanvas = $('visualizer');
+const laserCanvas = $("lasers");
+const fireworksCanvas = $("fireworks");
+const visualizerCanvas = $("visualizer");
 
-const laserCtx = laserCanvas?.getContext('2d');
-const fireCtx = fireCanvas?.getContext('2d');
-const visualCtx = visualCanvas?.getContext('2d');
+const laserCtx = laserCanvas?.getContext("2d");
+const fireworksCtx = fireworksCanvas?.getContext("2d");
+const visualizerCtx = visualizerCanvas?.getContext("2d");
 
-// AUDIO
+const reducedMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)"
+).matches;
+
 let audioContext = null;
 let analyser = null;
 let frequencyData = null;
-let audioSource = null;
-
-let isStarting = false;
+let mediaSource = null;
 let isPlaying = false;
-let animationFrame = 0;
+let animationFrame = null;
 
-let beatFlash = 0;
-let previousBass = 0;
-let lastBeatAt = 0;
-let bassHistory = [];
+let width = window.innerWidth;
+let height = window.innerHeight;
+let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
 let particles = [];
+let lastFirework = 0;
+let lastBeat = 0;
+let beatLevel = 0;
+let audioReady = false;
 
-let screenWidth = window.innerWidth;
-let screenHeight = window.innerHeight;
-let pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+/* =========================================
+   CANVAS SIZE
+========================================= */
 
-const reducedMotion =
-  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+function resizeCanvas(canvas, context) {
+  if (!canvas || !context) return;
 
-
-// CANVAS SETUP
-function setupCanvas(canvas, ctx, cssHeight = null) {
-  if (!canvas || !ctx) return;
-
-  const width = window.innerWidth;
-  const height = cssHeight ?? window.innerHeight;
-
-  canvas.width = Math.max(1, Math.floor(width * pixelRatio));
-  canvas.height = Math.max(1, Math.floor(height * pixelRatio));
+  canvas.width = Math.floor(width * dpr);
+  canvas.height = Math.floor(height * dpr);
 
   canvas.style.width = `${width}px`;
+  canvas.style.height = `${height}px`;
 
-  if (cssHeight !== null) {
-    canvas.style.height = `${cssHeight}px`;
-  } else {
-    canvas.style.height = '100%';
-  }
-
-  ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  context.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-function resizeCanvases() {
-  screenWidth = window.innerWidth;
-  screenHeight = window.innerHeight;
-  pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+function resizeAll() {
+  width = window.innerWidth;
+  height = window.innerHeight;
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-  setupCanvas(laserCanvas, laserCtx);
-  setupCanvas(fireCanvas, fireCtx);
-
-  setupCanvas(
-    visualCanvas,
-    visualCtx,
-    window.innerWidth <= 600 ? 125 : 170
-  );
+  resizeCanvas(laserCanvas, laserCtx);
+  resizeCanvas(fireworksCanvas, fireworksCtx);
+  resizeCanvas(visualizerCanvas, visualizerCtx);
 }
 
-window.addEventListener('resize', resizeCanvases, {
-  passive: true
-});
+window.addEventListener("resize", resizeAll);
+resizeAll();
 
-resizeCanvases();
+/* =========================================
+   LASER EFFECT
+========================================= */
 
-
-// LASER EFFECT
-function drawLasers(now) {
+function drawLasers(time) {
   if (!laserCtx) return;
 
-  const ctx = laserCtx;
+  laserCtx.clearRect(0, 0, width, height);
 
-  ctx.clearRect(0, 0, screenWidth, screenHeight);
+  const energy = analyser ? beatLevel : 0.25;
+  const movement = reducedMotion ? 0 : time * 0.00035;
 
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.lineCap = 'round';
+  const laserCount = 7;
 
-  const pulse = beatFlash;
-  const sweepSpeed = 0.00045 + pulse * 0.00055;
+  for (let i = 0; i < laserCount; i++) {
+    const startX = width * (0.08 + i * 0.14);
+    const startY = height * 0.02;
 
-  const origins = [
-    screenWidth * 0.22,
-    screenWidth * 0.78
-  ];
+    const angle =
+      Math.sin(movement + i * 1.4) * 0.65 +
+      (i % 2 === 0 ? 0.35 : -0.35);
 
-  origins.forEach((originX, side) => {
-    for (let i = 0; i < 8; i++) {
-      const phase =
-        now * sweepSpeed + i * 0.48 + side * 1.7;
+    const endX = startX + Math.sin(angle) * height * 0.8;
+    const endY = height * 0.85;
 
-      const spread = Math.sin(phase) * 0.48;
+    const gradient = laserCtx.createLinearGradient(
+      startX,
+      startY,
+      endX,
+      endY
+    );
 
-      const endX = Math.max(
-        -30,
-        Math.min(
-          screenWidth + 30,
-          originX + spread * screenWidth
-        )
-      );
+    const hue = (i * 48 + time * 0.025) % 360;
 
-      const endY =
-        screenHeight * (0.38 + ((i % 4) * 0.13));
+    gradient.addColorStop(0, `hsla(${hue}, 100%, 70%, 0.05)`);
+    gradient.addColorStop(0.5, `hsla(${hue}, 100%, 65%, ${0.18 + energy * 0.3})`);
+    gradient.addColorStop(1, `hsla(${hue}, 100%, 60%, 0)`);
 
-      const hue =
-        (185 + i * 22 + side * 105 + now * 0.012) % 360;
+    laserCtx.beginPath();
+    laserCtx.moveTo(startX, startY);
+    laserCtx.lineTo(endX, endY);
 
-      const alpha = 0.20 + pulse * 0.48;
+    laserCtx.strokeStyle = gradient;
+    laserCtx.lineWidth = 2 + energy * 3;
+    laserCtx.shadowBlur = 15 + energy * 20;
+    laserCtx.shadowColor = `hsl(${hue}, 100%, 60%)`;
+    laserCtx.stroke();
+  }
 
-      ctx.beginPath();
-      ctx.moveTo(originX, screenHeight * 0.30);
-      ctx.lineTo(endX, endY);
-
-      ctx.strokeStyle =
-        `hsla(${hue}, 100%, 68%, ${alpha})`;
-
-      ctx.lineWidth = 1.2 + pulse * 2.2;
-
-      ctx.shadowColor =
-        `hsla(${hue}, 100%, 65%, .95)`;
-
-      ctx.shadowBlur = 8 + pulse * 24;
-
-      ctx.stroke();
-    }
-  });
-
-  ctx.restore();
+  laserCtx.shadowBlur = 0;
 }
 
+/* =========================================
+   FIREWORKS
+========================================= */
 
-// FIREWORKS
-function launchFirework(x, y) {
-  const hue = 175 + Math.random() * 170;
-  const count = 34 + Math.floor(Math.random() * 22);
+function createFirework(x, y) {
+  const colors = [
+    "#ff2bd6",
+    "#00eaff",
+    "#fff000",
+    "#8b5cff",
+    "#ff7a18",
+    "#ffffff"
+  ];
+
+  const color = colors[
+    Math.floor(Math.random() * colors.length)
+  ];
+
+  const count = reducedMotion ? 12 : 55;
 
   for (let i = 0; i < count; i++) {
-    const angle =
-      (Math.PI * 2 * i) / count + Math.random() * 0.12;
-
-    const speed = 1.2 + Math.random() * 3.8;
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * 4 + 1;
 
     particles.push({
       x,
       y,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
-      life: 42 + Math.random() * 25,
-      maxLife: 67,
-      size: 1.2 + Math.random() * 1.7,
-      hue: hue + Math.random() * 28
+      life: 1,
+      decay: Math.random() * 0.018 + 0.008,
+      size: Math.random() * 2.5 + 1,
+      color
     });
   }
 }
 
-function updateFireworks() {
-  if (!fireCtx) return;
+function drawFireworks() {
+  if (!fireworksCtx) return;
 
-  const ctx = fireCtx;
-
-  ctx.clearRect(0, 0, screenWidth, screenHeight);
-
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
+  fireworksCtx.clearRect(0, 0, width, height);
 
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
 
     p.x += p.vx;
     p.y += p.vy;
-
     p.vy += 0.035;
-    p.vx *= 0.992;
-    p.vy *= 0.992;
-
-    p.life--;
+    p.vx *= 0.99;
+    p.life -= p.decay;
 
     if (p.life <= 0) {
       particles.splice(i, 1);
       continue;
     }
 
-    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+    fireworksCtx.globalAlpha = p.life;
+    fireworksCtx.fillStyle = p.color;
+    fireworksCtx.shadowBlur = 12;
+    fireworksCtx.shadowColor = p.color;
 
-    ctx.fillStyle = `hsl(${p.hue}, 100%, 70%)`;
-    ctx.shadowColor = `hsl(${p.hue}, 100%, 65%)`;
-    ctx.shadowBlur = 9;
-
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-    ctx.fill();
+    fireworksCtx.beginPath();
+    fireworksCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    fireworksCtx.fill();
   }
 
-  ctx.restore();
+  fireworksCtx.globalAlpha = 1;
+  fireworksCtx.shadowBlur = 0;
 }
 
+/* =========================================
+   AUDIO ANALYSIS / BASS DETECTION
+========================================= */
 
-// AUDIO VISUALIZER
+function readBass() {
+  if (!analyser || !frequencyData) {
+    beatLevel *= 0.92;
+    return false;
+  }
+
+  analyser.getByteFrequencyData(frequencyData);
+
+  let total = 0;
+  let count = 0;
+
+  for (let i = 2; i <= 15 && i < frequencyData.length; i++) {
+    total += frequencyData[i];
+    count++;
+  }
+
+  const average = count ? total / count : 0;
+  const normalized = average / 255;
+
+  beatLevel = Math.max(0, normalized);
+
+  const now = performance.now();
+  const isBeat = normalized > 0.42 && now - lastBeat > 230;
+
+  if (isBeat) {
+    lastBeat = now;
+    return true;
+  }
+
+  return false;
+}
+
+/* =========================================
+   AUDIO VISUALIZER
+========================================= */
+
 function drawVisualizer() {
-  if (!visualCtx || !visualCanvas) return;
+  if (!visualizerCtx) return;
 
-  const ctx = visualCtx;
-  const width = window.innerWidth;
-  const height = window.innerWidth <= 600 ? 125 : 170;
-
-  ctx.clearRect(0, 0, width, height);
+  visualizerCtx.clearRect(0, 0, width, height);
 
   if (!analyser || !frequencyData) return;
 
   analyser.getByteFrequencyData(frequencyData);
 
-  const barCount = 56;
-  const gap = 3;
+  const bars = Math.min(64, frequencyData.length);
+  const barWidth = width / bars;
+  const baseY = height - 8;
 
-  const barWidth = Math.max(
-    1,
-    width / barCount - gap
-  );
+  for (let i = 0; i < bars; i++) {
+    const value = frequencyData[i] / 255;
+    const barHeight = value * Math.min(height * 0.28, 180);
 
-  const maxBarHeight = height * 0.82;
+    const hue = (i / bars) * 280 + 170;
 
-  const gradient = ctx.createLinearGradient(
-    0,
-    height,
-    0,
-    0
-  );
-
-  gradient.addColorStop(0, '#ff168c');
-  gradient.addColorStop(0.55, '#9b5cff');
-  gradient.addColorStop(1, '#77f7ff');
-
-  ctx.fillStyle = gradient;
-  ctx.shadowColor = '#b300ff';
-  ctx.shadowBlur = 10;
-
-  for (let i = 0; i < barCount; i++) {
-    const bin = Math.min(
-      frequencyData.length - 1,
-      Math.floor(
-        i * (frequencyData.length * 0.72) / barCount
-      )
+    const gradient = visualizerCtx.createLinearGradient(
+      0,
+      baseY - barHeight,
+      0,
+      baseY
     );
 
-    const level = frequencyData[bin] / 255;
+    gradient.addColorStop(0, `hsla(${hue}, 100%, 70%, 0.9)`);
+    gradient.addColorStop(1, `hsla(${hue}, 100%, 50%, 0.05)`);
 
-    const barHeight = Math.max(
-      2,
-      level * maxBarHeight
-    );
+    visualizerCtx.fillStyle = gradient;
+    visualizerCtx.shadowBlur = 8;
+    visualizerCtx.shadowColor = `hsl(${hue}, 100%, 60%)`;
 
-    const x = i * (width / barCount) + gap / 2;
-
-    ctx.fillRect(
-      x,
-      height - barHeight,
-      barWidth,
+    visualizerCtx.fillRect(
+      i * barWidth,
+      baseY - barHeight,
+      Math.max(1, barWidth - 2),
       barHeight
     );
   }
 
-  ctx.shadowBlur = 0;
+  visualizerCtx.shadowBlur = 0;
 }
 
+/* =========================================
+   MAIN ANIMATION
+========================================= */
 
-// BASS / BEAT DETECTION
-function detectBeat(now) {
-  if (!analyser || !frequencyData) return;
+function animate(time) {
+  drawLasers(time);
+  drawFireworks();
+  drawVisualizer();
 
-  analyser.getByteFrequencyData(frequencyData);
+  const beatDetected = readBass();
 
-  const firstBassBin = 2;
-  const lastBassBin = Math.min(
-    15,
-    frequencyData.length - 1
-  );
-
-  let bassSum = 0;
-  let binCount = 0;
-
-  for (let i = firstBassBin; i <= lastBassBin; i++) {
-    bassSum += frequencyData[i];
-    binCount++;
+  if (beatDetected && !reducedMotion) {
+    createFirework(
+      Math.random() * width,
+      Math.random() * height * 0.55 + height * 0.08
+    );
   }
 
-  const bass = binCount ? bassSum / binCount : 0;
+  if (!reducedMotion && time - lastFirework > 2600) {
+    lastFirework = time;
 
-  const average = bassHistory.length
-    ? bassHistory.reduce((sum, value) => sum + value, 0)
-      / bassHistory.length
-    : 0;
-
-  const isPeak =
-    bass > Math.max(42, average * 1.22) &&
-    bass - previousBass > 7 &&
-    now - lastBeatAt > 230;
-
-  if (isPeak) {
-    lastBeatAt = now;
-    beatFlash = 1;
-
-    const x =
-      screenWidth * (0.16 + Math.random() * 0.68);
-
-    const y =
-      screenHeight * (0.12 + Math.random() * 0.36);
-
-    launchFirework(x, y);
-
-    if (bass > 115 && Math.random() > 0.38) {
-      launchFirework(
-        screenWidth * (0.2 + Math.random() * 0.6),
-        screenHeight * 0.2
+    if (Math.random() > 0.35) {
+      createFirework(
+        Math.random() * width,
+        Math.random() * height * 0.5 + height * 0.1
       );
     }
   }
 
-  previousBass = bass;
-
-  bassHistory.push(bass);
-
-  if (bassHistory.length > 90) {
-    bassHistory.shift();
-  }
+  animationFrame = requestAnimationFrame(animate);
 }
 
-
-// MAIN ANIMATION
-function animate(now) {
-  drawLasers(now);
-
-  if (isPlaying) {
-    detectBeat(now);
-  }
-
-  updateFireworks();
-  drawVisualizer();
-
-  beatFlash *= 0.91;
-
-  animationFrame =
-    window.requestAnimationFrame(animate);
+function startAnimation() {
+  if (animationFrame !== null) return;
+  animationFrame = requestAnimationFrame(animate);
 }
 
-if (!reducedMotion) {
-  animationFrame =
-    window.requestAnimationFrame(animate);
-}
+startAnimation();
 
+/* =========================================
+   START FESTIVAL / PLAY MUSIC
+========================================= */
 
-// START FESTIVAL
 async function startFestival() {
-  if (!audio || !startButton || isStarting || isPlaying) {
+  if (!music) {
+    if (musicStatus) {
+      musicStatus.textContent = "File musik tidak ditemukan.";
+    }
     return;
   }
 
-  isStarting = true;
-  startButton.disabled = true;
-
-  if (musicStatus) {
-    musicStatus.textContent = 'Menyiapkan panggung...';
-  }
+  if (startButton) startButton.disabled = true;
 
   try {
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) {
+      throw new Error("Browser tidak mendukung Web Audio API.");
+    }
+
     if (!audioContext) {
-      const AudioContextClass =
-        window.AudioContext || window.webkitAudioContext;
-
-      if (!AudioContextClass) {
-        throw new Error(
-          'Browser ini belum mendukung Web Audio API.'
-        );
-      }
-
       audioContext = new AudioContextClass();
 
       analyser = audioContext.createAnalyser();
-      analyser.fftSize = 1024;
-      analyser.smoothingTimeConstant = 0.72;
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.78;
 
-      frequencyData = new Uint8Array(
-        analyser.frequencyBinCount
-      );
+      frequencyData = new Uint8Array(analyser.frequencyBinCount);
 
-      audioSource =
-        audioContext.createMediaElementSource(audio);
-
-      audioSource.connect(analyser);
+      mediaSource = audioContext.createMediaElementSource(music);
+      mediaSource.connect(analyser);
       analyser.connect(audioContext.destination);
+
+      audioReady = true;
     }
 
-    const resumePromise = audioContext.resume();
-    const playPromise = audio.play();
+    if (audioContext.state === "suspended") {
+      await audioContext.resume();
+    }
 
-    await Promise.all([
-      resumePromise,
-      playPromise
-    ]);
+    await music.play();
 
     isPlaying = true;
 
-    startButton.disabled = false;
-
     if (buttonText) {
-      buttonText.textContent = 'FESTIVAL LIVE';
+      buttonText.textContent = "FESTIVAL IS LIVE!";
     }
 
     if (musicStatus) {
       musicStatus.textContent =
-        'Music is live — lasers dan fireworks mengikuti hentakan bass!';
+        "🔥 Musik menyala! Nikmati festivalnya!";
     }
+
+    if (startButton) {
+      startButton.classList.add("is-playing");
+    }
+
+    createFirework(width * 0.5, height * 0.3);
+    createFirework(width * 0.25, height * 0.4);
+    createFirework(width * 0.75, height * 0.4);
 
   } catch (error) {
-    console.error('Festival start error:', error);
-
-    isPlaying = false;
-    startButton.disabled = false;
-
-    if (buttonText) {
-      buttonText.textContent = 'TRY AGAIN';
-    }
+    console.error("Festival audio error:", error);
 
     if (musicStatus) {
       musicStatus.textContent =
-        'Musik belum bisa diputar. Pastikan file music.mp3 ada di folder website.';
+        "Musik gagal diputar. Periksa file music.mp3 dan coba lagi.";
+    }
+
+    if (buttonText) {
+      buttonText.textContent = "TRY AGAIN";
     }
 
   } finally {
-    isStarting = false;
+    if (startButton) startButton.disabled = false;
   }
 }
 
-startButton?.addEventListener('click', startFestival);
+startButton?.addEventListener("click", startFestival);
 
-audio?.addEventListener('ended', () => {
+music?.addEventListener("ended", () => {
   isPlaying = false;
 
-  if (buttonText) {
-    buttonText.textContent = 'PLAY AGAIN';
-  }
+  if (buttonText) buttonText.textContent = "PLAY AGAIN";
+  if (musicStatus) musicStatus.textContent = "Festival selesai. Putar lagi?";
+  startButton?.classList.remove("is-playing");
+});
 
+music?.addEventListener("error", () => {
   if (musicStatus) {
     musicStatus.textContent =
-      'Musik selesai. Tekan tombol untuk memutar lagi.';
+      "File music.mp3 tidak ditemukan atau tidak bisa dibaca.";
   }
 });
 
-audio?.addEventListener('error', () => {
-  if (musicStatus) {
-    musicStatus.textContent =
-      'File music.mp3 tidak ditemukan atau formatnya tidak didukung.';
-  }
-});
+/* =========================================
+   FIREBASE CONFIGURATION
+========================================= */
 
+const firebaseConfig = {
+  apiKey: "AIzaSyCFrAFxKqXMeqroiHZIXp63WtFNdNwSfZo",
+  authDomain: "dj-damnnray-festival.firebaseapp.com",
+  projectId: "dj-damnnray-festival",
+  storageBucket: "dj-damnnray-festival.firebasestorage.app",
+  messagingSenderId: "418321128083",
+  appId: "1:418321128083:web:496161f52a387d765f4b66",
+  measurementId: "G-8D1Q42G1T5"
+};
 
-// ==========================================================
-// FIREBASE COMMENTS — ANONYMOUS AUTHENTICATION
-// ==========================================================
+/* =========================================
+   FIREBASE COMMENTS
+========================================= */
 
 async function setupComments() {
-  const form = $('commentForm');
-  const nameInput = $('commentName');
-  const messageInput = $('commentMessage');
-  const submitButton = $('commentSubmit');
-  const status = $('commentStatus');
-  const list = $('commentList');
-  const count = $('commentCount');
+  const form = $("commentForm");
+  const nameInput = $("commentName");
+  const messageInput = $("commentMessage");
+  const submitButton = $("commentSubmit");
+  const status = $("commentStatus");
+  const list = $("commentList");
+  const count = $("commentCount");
 
   if (
     !form ||
@@ -499,245 +447,195 @@ async function setupComments() {
     !list ||
     !count
   ) {
+    console.warn("Elemen komentar tidak ditemukan.");
     return;
   }
 
-  // GANTI DENGAN CONFIG FIREBASE MILIKMU
-  const firebaseConfig = {
-    apiKey: 'PASTE_API_KEY_HERE',
-    authDomain: 'YOUR_PROJECT_ID.firebaseapp.com',
-    projectId: 'YOUR_PROJECT_ID',
-    appId: 'PASTE_APP_ID_HERE'
+  const setStatus = (message) => {
+    status.textContent = message;
   };
 
-  const configIsReady =
-    firebaseConfig.apiKey !== 'PASTE_API_KEY_HERE' &&
-    firebaseConfig.projectId !== 'YOUR_PROJECT_ID' &&
-    firebaseConfig.appId !== 'PASTE_APP_ID_HERE';
-
-  if (!configIsReady) {
-    status.textContent =
-      'Komentar belum aktif: isi firebaseConfig di script.js dan terapkan Firestore Rules.';
-    return;
-  }
-
   try {
-    status.textContent =
-      'Menghubungkan ke kolom komentar...';
-
-    const [appSdk, authSdk, dbSdk] = await Promise.all([
-      import(
-        'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js'
-      ),
-      import(
-        'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js'
-      ),
-      import(
-        'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js'
-      )
+    const [
+      appSdk,
+      authSdk,
+      firestoreSdk
+    ] = await Promise.all([
+      import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js")
     ]);
 
     const app = appSdk.initializeApp(firebaseConfig);
     const auth = authSdk.getAuth(app);
-    const db = dbSdk.getFirestore(app);
+    const db = firestoreSdk.getFirestore(app);
 
-    // LOGIN ANONIM OTOMATIS
-    const currentUser = await new Promise(
-      (resolve, reject) => {
-        let unsubscribe = () => {};
+    setStatus("Menghubungkan ke festival...");
 
-        unsubscribe = authSdk.onAuthStateChanged(
-          auth,
-          async (existingUser) => {
-            unsubscribe();
+    let user = auth.currentUser;
 
-            try {
-              const user = existingUser ||
-                (await authSdk.signInAnonymously(auth)).user;
+    if (!user) {
+      const credential = await authSdk.signInAnonymously(auth);
+      user = credential.user;
+    }
 
-              resolve(user);
+    if (!user) {
+      throw new Error("Gagal membuat sesi pengunjung.");
+    }
 
-            } catch (error) {
-              reject(error);
-            }
-          },
-          reject
-        );
-      }
+    const commentsRef = firestoreSdk.collection(db, "comments");
+
+    const commentsQuery = firestoreSdk.query(
+      commentsRef,
+      firestoreSdk.orderBy("createdAt", "desc"),
+      firestoreSdk.limit(50)
     );
 
-    // AMBIL KOMENTAR TERBARU
-    const commentsQuery = dbSdk.query(
-      dbSdk.collection(db, 'comments'),
-      dbSdk.orderBy('createdAt', 'desc'),
-      dbSdk.limit(50)
-    );
+    setStatus("Terhubung! Kamu bisa meninggalkan komentar.");
 
-    dbSdk.onSnapshot(
+    /* TAMPILKAN KOMENTAR REAL-TIME */
+
+    const unsubscribe = firestoreSdk.onSnapshot(
       commentsQuery,
       (snapshot) => {
-        count.textContent =
-          `${snapshot.size} komentar terbaru`;
-
         list.replaceChildren();
 
+        count.textContent = `${snapshot.size} komentar`;
+
         if (snapshot.empty) {
-          const empty = document.createElement('p');
-
-          empty.className = 'comments-empty';
-
-          empty.textContent =
-            'Jadilah orang pertama yang meninggalkan komentar!';
-
+          const empty = document.createElement("p");
+          empty.className = "comments-empty";
+          empty.textContent = "Belum ada komentar. Jadilah yang pertama!";
           list.appendChild(empty);
           return;
         }
 
-        const fragment =
-          document.createDocumentFragment();
+        snapshot.forEach((docSnapshot) => {
+          const data = docSnapshot.data();
 
-        snapshot.forEach((commentDoc) => {
-          const data = commentDoc.data();
+          const card = document.createElement("article");
+          card.className = "comment-card";
 
-          const card = document.createElement('article');
-          card.className = 'comment-card';
+          const header = document.createElement("div");
+          header.className = "comment-card-header";
 
-          const header = document.createElement('div');
-          header.className = 'comment-card-header';
+          const name = document.createElement("strong");
+          name.className = "comment-author";
+          name.textContent = data.name || "Anonymous";
 
-          const name = document.createElement('span');
-          name.className = 'comment-card-name';
+          const date = document.createElement("time");
+          date.className = "comment-date";
 
-          name.textContent =
-            typeof data.name === 'string'
-              ? data.name
-              : 'Guest';
+          if (data.createdAt?.toDate) {
+            const dateValue = data.createdAt.toDate();
 
-          const time = document.createElement('time');
-          time.className = 'comment-card-time';
+            date.dateTime = dateValue.toISOString();
+            date.textContent = dateValue.toLocaleString("id-ID", {
+              dateStyle: "medium",
+              timeStyle: "short"
+            });
+          } else {
+            date.textContent = "Baru saja";
+          }
 
-          const date = data.createdAt?.toDate
-            ? data.createdAt.toDate()
-            : null;
+          const message = document.createElement("p");
+          message.className = "comment-message";
+          message.textContent = data.message || "";
 
-          time.textContent = date
-            ? new Intl.DateTimeFormat('id-ID', {
-                dateStyle: 'medium',
-                timeStyle: 'short'
-              }).format(date)
-            : 'Baru saja';
-
-          header.append(name, time);
-
-          const message = document.createElement('p');
-          message.className = 'comment-card-message';
-
-          message.textContent =
-            typeof data.message === 'string'
-              ? data.message
-              : '';
-
+          header.append(name, date);
           card.append(header, message);
-          fragment.appendChild(card);
+          list.appendChild(card);
         });
-
-        list.appendChild(fragment);
       },
       (error) => {
-        console.error(
-          'Firestore listener error:',
-          error
-        );
-
-        status.textContent =
-          'Komentar gagal dimuat. Periksa Firestore Rules dan konfigurasi Firebase.';
+        console.error("Firestore read error:", error);
+        setStatus("Gagal memuat komentar. Coba muat ulang halaman.");
       }
     );
 
-    // KIRIM KOMENTAR
-    let lastCommentSentAt = 0;
+    /* KIRIM KOMENTAR */
 
-    form.addEventListener('submit', async (event) => {
+    let lastSubmit = 0;
+
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
 
       const name = nameInput.value.trim();
       const message = messageInput.value.trim();
 
       if (name.length < 2 || name.length > 24) {
-        status.textContent =
-          'Nama harus terdiri dari 2 sampai 24 karakter.';
-
-        nameInput.focus();
+        setStatus("Nama harus terdiri dari 2–24 karakter.");
         return;
       }
 
       if (message.length < 2 || message.length > 500) {
-        status.textContent =
-          'Komentar harus terdiri dari 2 sampai 500 karakter.';
-
-        messageInput.focus();
+        setStatus("Komentar harus terdiri dari 2–500 karakter.");
         return;
       }
 
-      if (Date.now() - lastCommentSentAt < 5000) {
-        status.textContent =
-          'Tunggu beberapa detik sebelum mengirim komentar lagi.';
+      const now = Date.now();
 
+      if (now - lastSubmit < 5000) {
+        setStatus("Tunggu sebentar sebelum mengirim komentar lagi.");
+        return;
+      }
+
+      if (!auth.currentUser) {
+        setStatus("Sesi pengunjung belum siap. Muat ulang halaman.");
         return;
       }
 
       submitButton.disabled = true;
-
-      status.textContent = 'Mengirim komentar...';
+      setStatus("Mengirim komentar...");
 
       try {
-        await dbSdk.addDoc(
-          dbSdk.collection(db, 'comments'),
-          {
-            uid: currentUser.uid,
-            name,
-            message,
-            createdAt: dbSdk.serverTimestamp()
-          }
-        );
+        await firestoreSdk.addDoc(commentsRef, {
+          uid: auth.currentUser.uid,
+          name,
+          message,
+          createdAt: firestoreSdk.serverTimestamp()
+        });
 
-        lastCommentSentAt = Date.now();
-        messageInput.value = '';
+        lastSubmit = Date.now();
+        messageInput.value = "";
 
-        status.textContent =
-          'Komentar berhasil dikirim. Terima kasih sudah berbagi vibes!';
+        setStatus("Komentar berhasil dikirim! Terima kasih! 🎉");
 
       } catch (error) {
-        console.error(
-          'Comment submit error:',
-          error
-        );
-
-        status.textContent =
-          'Komentar gagal dikirim. Periksa koneksi, Authentication, dan Firestore Rules.';
+        console.error("Comment submit error:", error);
+        setStatus("Komentar gagal dikirim. Coba lagi nanti.");
 
       } finally {
         submitButton.disabled = false;
       }
     });
 
-    status.textContent =
-      'Siap! Tulis komentar tanpa perlu login.';
+    window.addEventListener("pagehide", () => {
+      unsubscribe();
+    }, { once: true });
 
   } catch (error) {
-    console.error('Firebase setup error:', error);
+    console.error("Firebase setup error:", error);
 
-    status.textContent =
-      'Kolom komentar belum tersambung. Periksa konfigurasi Firebase dan aktifkan Anonymous Authentication.';
+    setStatus(
+      "Kolom komentar belum terhubung. Periksa koneksi dan pengaturan Firebase."
+    );
   }
 }
 
 setupComments();
 
+/* =========================================
+   CLEANUP
+========================================= */
 
-// CLEANUP
-window.addEventListener('pagehide', () => {
-  if (animationFrame) {
-    window.cancelAnimationFrame(animationFrame);
+window.addEventListener("pagehide", () => {
+  if (animationFrame !== null) {
+    cancelAnimationFrame(animationFrame);
+    animationFrame = null;
+  }
+
+  if (audioContext && audioContext.state !== "closed") {
+    audioContext.close().catch(console.error);
   }
 });
