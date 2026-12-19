@@ -403,7 +403,7 @@ music?.addEventListener("error", () => {
 ========================================= */
 
 const firebaseConfig = {
-  apiKey: "AIzaSySyCFrAFxKqXMeqroiHZIXp63WtFNdNwSfZo",
+  apiKey: "AIzaSyCFrAFxKqMeqroiHZIXp63WtFNdNwSfZo",
   authDomain: "dj-damnnray-festival.firebaseapp.com",
   projectId: "dj-damnnray-festival",
   storageBucket: "dj-damnnray-festival.firebasestorage.app",
@@ -447,6 +447,9 @@ async function setupComments() {
     const db = firestoreSdk.getFirestore(app);
 
     setStatus("Menghubungkan ke festival...");
+
+    // Tunggu Firebase memulihkan sesi pengunjung sebelumnya.
+    await auth.authStateReady();
 
     let user = auth.currentUser;
 
