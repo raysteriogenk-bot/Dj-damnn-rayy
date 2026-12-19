@@ -1,4 +1,3 @@
-
 /* =========================================
    DJ DAMNNRAY FESTIVAL
    Laser • Fireworks • Audio Visualizer • Firebase Comments
@@ -27,7 +26,6 @@ let audioContext = null;
 let analyser = null;
 let frequencyData = null;
 let mediaSource = null;
-let isPlaying = false;
 let animationFrame = null;
 
 let width = window.innerWidth;
@@ -38,7 +36,6 @@ let particles = [];
 let lastFirework = 0;
 let lastBeat = 0;
 let beatLevel = 0;
-let audioReady = false;
 
 /* =========================================
    CANVAS SIZE
@@ -81,9 +78,7 @@ function drawLasers(time) {
   const energy = analyser ? beatLevel : 0.25;
   const movement = reducedMotion ? 0 : time * 0.00035;
 
-  const laserCount = 7;
-
-  for (let i = 0; i < laserCount; i++) {
+  for (let i = 0; i < 7; i++) {
     const startX = width * (0.08 + i * 0.14);
     const startY = height * 0.02;
 
@@ -95,22 +90,21 @@ function drawLasers(time) {
     const endY = height * 0.85;
 
     const gradient = laserCtx.createLinearGradient(
-      startX,
-      startY,
-      endX,
-      endY
+      startX, startY, endX, endY
     );
 
     const hue = (i * 48 + time * 0.025) % 360;
 
     gradient.addColorStop(0, `hsla(${hue}, 100%, 70%, 0.05)`);
-    gradient.addColorStop(0.5, `hsla(${hue}, 100%, 65%, ${0.18 + energy * 0.3})`);
+    gradient.addColorStop(
+      0.5,
+      `hsla(${hue}, 100%, 65%, ${0.18 + energy * 0.3})`
+    );
     gradient.addColorStop(1, `hsla(${hue}, 100%, 60%, 0)`);
 
     laserCtx.beginPath();
     laserCtx.moveTo(startX, startY);
     laserCtx.lineTo(endX, endY);
-
     laserCtx.strokeStyle = gradient;
     laserCtx.lineWidth = 2 + energy * 3;
     laserCtx.shadowBlur = 15 + energy * 20;
@@ -127,18 +121,11 @@ function drawLasers(time) {
 
 function createFirework(x, y) {
   const colors = [
-    "#ff2bd6",
-    "#00eaff",
-    "#fff000",
-    "#8b5cff",
-    "#ff7a18",
-    "#ffffff"
+    "#ff2bd6", "#00eaff", "#fff000",
+    "#8b5cff", "#ff7a18", "#ffffff"
   ];
 
-  const color = colors[
-    Math.floor(Math.random() * colors.length)
-  ];
-
+  const color = colors[Math.floor(Math.random() * colors.length)];
   const count = reducedMotion ? 12 : 55;
 
   for (let i = 0; i < count; i++) {
@@ -211,9 +198,7 @@ function readBass() {
     count++;
   }
 
-  const average = count ? total / count : 0;
-  const normalized = average / 255;
-
+  const normalized = (count ? total / count : 0) / 255;
   beatLevel = Math.max(0, normalized);
 
   const now = performance.now();
@@ -247,14 +232,10 @@ function drawVisualizer() {
   for (let i = 0; i < bars; i++) {
     const value = frequencyData[i] / 255;
     const barHeight = value * Math.min(height * 0.28, 180);
-
     const hue = (i / bars) * 280 + 170;
 
     const gradient = visualizerCtx.createLinearGradient(
-      0,
-      baseY - barHeight,
-      0,
-      baseY
+      0, baseY - barHeight, 0, baseY
     );
 
     gradient.addColorStop(0, `hsla(${hue}, 100%, 70%, 0.9)`);
@@ -321,7 +302,7 @@ startAnimation();
 async function startFestival() {
   if (!music) {
     if (musicStatus) {
-      musicStatus.textContent = "File musik tidak ditemukan.";
+      musicStatus.textContent = "Elemen pemutar musik tidak ditemukan.";
     }
     return;
   }
@@ -329,48 +310,53 @@ async function startFestival() {
   if (startButton) startButton.disabled = true;
 
   try {
-    const AudioContextClass =
-      window.AudioContext || window.webkitAudioContext;
+    if (music.ended) music.currentTime = 0;
 
-    if (!AudioContextClass) {
-      throw new Error("Browser tidak mendukung Web Audio API.");
-    }
+    music.volume = 1;
 
-    if (!audioContext) {
-      audioContext = new AudioContextClass();
-
-      analyser = audioContext.createAnalyser();
-      analyser.fftSize = 256;
-      analyser.smoothingTimeConstant = 0.78;
-
-      frequencyData = new Uint8Array(analyser.frequencyBinCount);
-
-      mediaSource = audioContext.createMediaElementSource(music);
-      mediaSource.connect(analyser);
-      analyser.connect(audioContext.destination);
-
-      audioReady = true;
-    }
-
-    if (audioContext.state === "suspended") {
-      await audioContext.resume();
-    }
-
+    // Putar musik langsung saat tombol ditekan.
     await music.play();
-
-    isPlaying = true;
 
     if (buttonText) {
       buttonText.textContent = "FESTIVAL IS LIVE!";
     }
 
     if (musicStatus) {
-      musicStatus.textContent =
-        "🔥 Musik menyala! Nikmati festivalnya!";
+      musicStatus.textContent = "🔥 Musik menyala! Nikmati festivalnya!";
     }
 
-    if (startButton) {
-      startButton.classList.add("is-playing");
+    startButton?.classList.add("is-playing");
+
+    // Visualizer tambahan, tidak boleh menggagalkan pemutaran musik.
+    try {
+      const AudioContextClass =
+        window.AudioContext || window.webkitAudioContext;
+
+      if (AudioContextClass && !audioContext) {
+        audioContext = new AudioContextClass();
+
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 256;
+        analyser.smoothingTimeConstant = 0.78;
+
+        frequencyData = new Uint8Array(analyser.frequencyBinCount);
+
+        mediaSource = audioContext.createMediaElementSource(music);
+        mediaSource.connect(analyser);
+        analyser.connect(audioContext.destination);
+      }
+
+      if (audioContext && audioContext.state === "suspended") {
+        await audioContext.resume();
+      }
+    } catch (visualError) {
+      console.warn("Visualizer tidak dapat diaktifkan:", visualError);
+
+      if (mediaSource && audioContext) {
+        try {
+          mediaSource.connect(audioContext.destination);
+        } catch (_) {}
+      }
     }
 
     createFirework(width * 0.5, height * 0.3);
@@ -380,15 +366,14 @@ async function startFestival() {
   } catch (error) {
     console.error("Festival audio error:", error);
 
-    if (musicStatus) {
-      musicStatus.textContent =
-        "Musik gagal diputar. Periksa file music.mp3 dan coba lagi.";
-    }
-
     if (buttonText) {
       buttonText.textContent = "TRY AGAIN";
     }
 
+    if (musicStatus) {
+      musicStatus.textContent =
+        `Musik gagal diputar (${error.name || "Error"}). ${error.message || "Periksa file musik."}`;
+    }
   } finally {
     if (startButton) startButton.disabled = false;
   }
@@ -397,17 +382,19 @@ async function startFestival() {
 startButton?.addEventListener("click", startFestival);
 
 music?.addEventListener("ended", () => {
-  isPlaying = false;
-
   if (buttonText) buttonText.textContent = "PLAY AGAIN";
-  if (musicStatus) musicStatus.textContent = "Festival selesai. Putar lagi?";
+
+  if (musicStatus) {
+    musicStatus.textContent = "Festival selesai. Putar lagi?";
+  }
+
   startButton?.classList.remove("is-playing");
 });
 
 music?.addEventListener("error", () => {
   if (musicStatus) {
     musicStatus.textContent =
-      "File music.mp3 tidak ditemukan atau tidak bisa dibaca.";
+      "File music.mp3 tidak ditemukan atau formatnya tidak bisa dibaca.";
   }
 });
 
@@ -416,7 +403,7 @@ music?.addEventListener("error", () => {
 ========================================= */
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCFrAFxKqXMeqroiHZIXp63WtFNdNwSfZo",
+  apiKey: "AIzaSySyCFrAFxKqXMeqroiHZIXp63WtFNdNwSfZo",
   authDomain: "dj-damnnray-festival.firebaseapp.com",
   projectId: "dj-damnnray-festival",
   storageBucket: "dj-damnnray-festival.firebasestorage.app",
@@ -438,15 +425,8 @@ async function setupComments() {
   const list = $("commentList");
   const count = $("commentCount");
 
-  if (
-    !form ||
-    !nameInput ||
-    !messageInput ||
-    !submitButton ||
-    !status ||
-    !list ||
-    !count
-  ) {
+  if (!form || !nameInput || !messageInput ||
+      !submitButton || !status || !list || !count) {
     console.warn("Elemen komentar tidak ditemukan.");
     return;
   }
@@ -456,11 +436,7 @@ async function setupComments() {
   };
 
   try {
-    const [
-      appSdk,
-      authSdk,
-      firestoreSdk
-    ] = await Promise.all([
+    const [appSdk, authSdk, firestoreSdk] = await Promise.all([
       import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"),
       import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js"),
       import("https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js")
@@ -493,13 +469,10 @@ async function setupComments() {
 
     setStatus("Terhubung! Kamu bisa meninggalkan komentar.");
 
-    /* TAMPILKAN KOMENTAR REAL-TIME */
-
     const unsubscribe = firestoreSdk.onSnapshot(
       commentsQuery,
       (snapshot) => {
         list.replaceChildren();
-
         count.textContent = `${snapshot.size} komentar`;
 
         if (snapshot.empty) {
@@ -553,8 +526,6 @@ async function setupComments() {
       }
     );
 
-    /* KIRIM KOMENTAR */
-
     let lastSubmit = 0;
 
     form.addEventListener("submit", async (event) => {
@@ -573,9 +544,7 @@ async function setupComments() {
         return;
       }
 
-      const now = Date.now();
-
-      if (now - lastSubmit < 5000) {
+      if (Date.now() - lastSubmit < 5000) {
         setStatus("Tunggu sebentar sebelum mengirim komentar lagi.");
         return;
       }
