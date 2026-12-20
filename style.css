@@ -165,16 +165,21 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* MAIN BACKGROUND */
+/* MAIN BACKGROUND - GIF TERUS TAMPIL */
 .crowd {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(7, 4, 20, .43), rgba(7, 4, 20, .8)),
-    url('https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=2000&q=85') center / cover no-repeat;
-  opacity: .82;
+    linear-gradient(
+      180deg,
+      rgba(7, 4, 20, .35),
+      rgba(7, 4, 20, .65)
+    ),
+    url("./damnnray_new_year_drone_portrait.gif")
+      center center / cover no-repeat;
+  opacity: 1;
 }
 
 #lasers, #fireworks, #visualizer {
@@ -339,7 +344,6 @@ body {
 
 .comments-heading { text-align: center; }
 .comments-icon { font-size: 28px; }
-
 .section-kicker {
   margin: 8px 0 2px;
   color: #ff8ee8;
@@ -347,7 +351,6 @@ body {
   font-weight: 800;
   letter-spacing: 3px;
 }
-
 .comments-heading h2 {
   margin: 4px 0 8px;
   color: var(--cyan);
@@ -355,12 +358,7 @@ body {
   font-size: clamp(23px, 5vw, 32px);
   text-shadow: 0 0 13px rgba(0, 217, 255, .45);
 }
-
-.comments-heading > p:last-child {
-  margin: 0 0 22px;
-  color: #cfc4e5;
-  font-size: 13px;
-}
+.comments-heading > p:last-child { margin: 0 0 22px; color: #cfc4e5; font-size: 13px; }
 
 .comment-form {
   padding: 18px;
@@ -368,7 +366,6 @@ body {
   border-radius: 16px;
   background: rgba(5, 4, 18, .62);
 }
-
 .comment-form label {
   display: block;
   margin: 0 0 7px;
@@ -376,7 +373,6 @@ body {
   font-size: 12px;
   font-weight: 700;
 }
-
 .comment-form input, .comment-form textarea {
   display: block;
   width: 100%;
@@ -390,41 +386,21 @@ body {
   font: inherit;
   font-size: 13px;
 }
-
 .comment-form textarea { min-height: 100px; resize: vertical; }
-
 .comment-form input:focus, .comment-form textarea:focus {
   border-color: var(--cyan);
   box-shadow: 0 0 0 3px rgba(120, 247, 255, .1);
 }
-
 .comment-form input::placeholder, .comment-form textarea::placeholder { color: #9387ab; }
-
 .comment-form-bottom {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
-
-.comment-form-bottom small, .comments-footnote {
-  color: #a99dbc;
-  font-size: 11px;
-}
-
-.comment-submit {
-  padding: 11px 16px;
-  border-radius: 999px;
-  font-size: 11px;
-  letter-spacing: .5px;
-}
-
-.comment-status {
-  min-height: 18px;
-  margin: 12px 0 0;
-  color: #9eeeff;
-  font-size: 12px;
-}
+.comment-form-bottom small, .comments-footnote { color: #a99dbc; font-size: 11px; }
+.comment-submit { padding: 11px 16px; border-radius: 999px; font-size: 11px; letter-spacing: .5px; }
+.comment-status { min-height: 18px; margin: 12px 0 0; color: #9eeeff; font-size: 12px; }
 
 .comments-list-heading {
   display: flex;
@@ -433,60 +409,20 @@ body {
   gap: 12px;
   margin: 25px 0 12px;
 }
-
-.comments-list-heading h3 {
-  margin: 0;
-  color: #ff9be9;
-  font-size: 12px;
-  letter-spacing: 2px;
-}
-
+.comments-list-heading h3 { margin: 0; color: #ff9be9; font-size: 12px; letter-spacing: 2px; }
 .comments-list-heading span { color: #b7a9ca; font-size: 11px; }
-
 .comment-list { display: grid; gap: 10px; }
-
 .comment-card {
   padding: 14px 15px;
   border: 1px solid rgba(150, 120, 220, .22);
   border-radius: 13px;
   background: rgba(255, 255, 255, .045);
 }
-
-.comment-card-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.comment-author {
-  color: var(--cyan);
-  font-size: 13px;
-  font-weight: 800;
-  overflow-wrap: anywhere;
-}
-
+.comment-card-header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.comment-author { color: var(--cyan); font-size: 13px; font-weight: 800; overflow-wrap: anywhere; }
 .comment-date { flex: 0 0 auto; color: #988cae; font-size: 10px; }
-
-.comment-message {
-  margin: 8px 0 0;
-  color: #eee8f8;
-  font-size: 13px;
-  line-height: 1.55;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.comments-empty {
-  margin: 0;
-  padding: 18px;
-  border: 1px dashed rgba(180, 150, 230, .3);
-  border-radius: 12px;
-  color: #a99dbc;
-  font-size: 12px;
-  text-align: center;
-}
-
+.comment-message { margin: 8px 0 0; color: #eee8f8; font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.comments-empty { margin: 0; padding: 18px; border: 1px dashed rgba(180, 150, 230, .3); border-radius: 12px; color: #a99dbc; font-size: 12px; text-align: center; }
 .comments-footnote { margin: 17px 0 0; line-height: 1.5; }
 
 @media (max-width: 600px) {
