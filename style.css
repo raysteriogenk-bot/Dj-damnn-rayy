@@ -156,12 +156,13 @@ body {
   display: block;
   width: 100%;
   height: 100%;
+  transform: scaleX(0);
   transform-origin: left;
   background: linear-gradient(90deg, var(--pink), var(--cyan));
   animation: introCountdown 10s linear forwards;
 }
 
-/* KERETA API - SINKRON DENGAN LOADING */
+/* KERETA API - ARAH KIRI KE KANAN */
 .intro-progress::after {
   content: "🚆";
   position: absolute;
@@ -202,10 +203,10 @@ body {
 
 @keyframes introCountdown {
   from {
-    transform: scaleX(1);
+    transform: scaleX(0);
   }
   to {
-    transform: scaleX(0);
+    transform: scaleX(1);
   }
 }
 
