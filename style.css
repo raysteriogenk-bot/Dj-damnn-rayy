@@ -147,8 +147,9 @@ body {
   right: 0;
   bottom: 0;
   left: 0;
-  height: 7px;
+  height: 9px;
   background: rgba(255, 255, 255, .18);
+  overflow: visible;
 }
 
 .intro-progress span {
@@ -160,17 +161,19 @@ body {
   animation: introCountdown 10s linear forwards;
 }
 
-/* KERETA API */
+/* KERETA API - SINKRON DENGAN LOADING */
 .intro-progress::after {
   content: "🚆";
   position: absolute;
   left: 0;
-  bottom: 7px;
+  bottom: 8px;
   font-size: 27px;
   line-height: 1;
   filter: drop-shadow(0 0 8px var(--cyan));
   animation: trainRide 10s linear forwards;
   will-change: transform;
+  z-index: 2;
+  pointer-events: none;
 }
 
 .intro-progress::before {
@@ -178,7 +181,7 @@ body {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 7px;
+  bottom: 8px;
   height: 2px;
   background: repeating-linear-gradient(
     90deg,
@@ -189,13 +192,21 @@ body {
 }
 
 @keyframes trainRide {
-  from { transform: translateX(-35px); }
-  to { transform: translateX(calc(100vw - 5px)); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(100vw - 35px));
+  }
 }
 
 @keyframes introCountdown {
-  from { transform: scaleX(1); }
-  to { transform: scaleX(0); }
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
 }
 
 @keyframes introRise {
