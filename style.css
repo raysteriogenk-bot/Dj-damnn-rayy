@@ -24,7 +24,10 @@ body {
   font-family: 'Plus Jakarta Sans', Arial, sans-serif;
 }
 
-/* INTRO SCREEN */
+/* =========================================
+   INTRO SCREEN
+========================================= */
+
 .intro-screen {
   position: fixed;
   inset: 0;
@@ -55,8 +58,16 @@ body {
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(ellipse at center, rgba(8, 4, 24, .28), rgba(5, 3, 15, .72) 75%),
-    linear-gradient(180deg, rgba(4, 2, 14, .28), rgba(4, 2, 14, .58));
+    radial-gradient(
+      ellipse at center,
+      rgba(8, 4, 24, .28),
+      rgba(5, 3, 15, .72) 75%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(4, 2, 14, .28),
+      rgba(4, 2, 14, .58)
+    );
 }
 
 .intro-content {
@@ -80,7 +91,9 @@ body {
   font-family: 'Bebas Neue', Impact, sans-serif;
   font-size: clamp(43px, 12vw, 66px);
   letter-spacing: 3px;
-  text-shadow: 0 0 12px #ff4fd8, 0 0 30px rgba(155, 92, 255, .9);
+  text-shadow:
+    0 0 12px #ff4fd8,
+    0 0 30px rgba(155, 92, 255, .9);
 }
 
 .intro-title {
@@ -141,42 +154,22 @@ body {
   font-size: 10px;
 }
 
-/* TRAIN LOADING PROGRESS */
+/* =========================================
+   TRAIN LOADING PROGRESS
+   Kereta mengikuti ujung loading bar
+========================================= */
+
 .intro-progress {
   position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
   height: 9px;
-  background: rgba(255, 255, 255, .18);
   overflow: visible;
+  background: rgba(255, 255, 255, .18);
 }
 
-.intro-progress span {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform: scaleX(0);
-  transform-origin: left;
-  background: linear-gradient(90deg, var(--pink), var(--cyan));
-  animation: introCountdown 10s linear forwards;
-}
-
-/* KERETA API - ARAH KIRI KE KANAN */
-.intro-progress::after {
-  content: "🚆";
-  position: absolute;
-  left: 0;
-  bottom: 8px;
-  font-size: 27px;
-  line-height: 1;
-  filter: drop-shadow(0 0 8px var(--cyan));
-  animation: trainRide 10s linear forwards;
-  will-change: transform;
-  z-index: 2;
-  pointer-events: none;
-}
-
+/* Garis rel */
 .intro-progress::before {
   content: "";
   position: absolute;
@@ -186,36 +179,71 @@ body {
   height: 2px;
   background: repeating-linear-gradient(
     90deg,
-    rgba(255,255,255,.8) 0 12px,
+    rgba(255, 255, 255, .8) 0 12px,
     transparent 12px 20px
   );
   opacity: .7;
+  pointer-events: none;
 }
 
-@keyframes trainRide {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(calc(100vw - 35px));
-  }
+/* Bar bertambah lebarnya dari kiri ke kanan */
+.intro-progress span {
+  position: relative;
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--pink),
+    var(--cyan)
+  );
+  animation: introFill 10s linear forwards;
+  will-change: width;
 }
 
-@keyframes introCountdown {
+/* Kereta menempel pada ujung bar */
+.intro-progress span::after {
+  content: "🚆";
+  position: absolute;
+  left: 100%;
+  bottom: 100%;
+  display: block;
+  font-size: 27px;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 0 8px var(--cyan));
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Loading berjalan dari 0 sampai 100 persen */
+@keyframes introFill {
   from {
-    transform: scaleX(0);
+    width: 0;
   }
+
   to {
-    transform: scaleX(1);
+    width: 100%;
   }
 }
 
 @keyframes introRise {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-/* MAIN BACKGROUND - GIF FESTIVAL */
+/* =========================================
+   MAIN BACKGROUND - GIF FESTIVAL
+========================================= */
+
 .crowd {
   position: fixed;
   inset: 0;
@@ -232,8 +260,13 @@ body {
   opacity: 1;
 }
 
-/* FESTIVAL CANVAS */
-#lasers, #fireworks, #visualizer {
+/* =========================================
+   FESTIVAL CANVAS
+========================================= */
+
+#lasers,
+#fireworks,
+#visualizer {
   position: fixed;
   left: 0;
   width: 100%;
@@ -241,11 +274,28 @@ body {
   pointer-events: none;
 }
 
-#lasers { top: 0; height: 100%; z-index: 1; }
-#fireworks { top: 0; height: 100%; z-index: 2; }
-#visualizer { bottom: 0; height: 170px; z-index: 3; }
+#lasers {
+  top: 0;
+  height: 100%;
+  z-index: 1;
+}
 
-/* MAIN STAGE */
+#fireworks {
+  top: 0;
+  height: 100%;
+  z-index: 2;
+}
+
+#visualizer {
+  bottom: 0;
+  height: 170px;
+  z-index: 3;
+}
+
+/* =========================================
+   MAIN STAGE
+========================================= */
+
 .stage {
   position: relative;
   z-index: 4;
@@ -282,7 +332,10 @@ body {
 }
 
 @keyframes livePulse {
-  to { opacity: .45; box-shadow: 0 0 3px #00ffb3; }
+  to {
+    opacity: .45;
+    box-shadow: 0 0 3px #00ffb3;
+  }
 }
 
 .title {
@@ -293,7 +346,9 @@ body {
   font-weight: 800;
   letter-spacing: 2px;
   line-height: 1.05;
-  text-shadow: 0 0 13px #00d9ff, 0 0 34px rgba(155, 0, 255, .85);
+  text-shadow:
+    0 0 13px #00d9ff,
+    0 0 34px rgba(155, 0, 255, .85);
 }
 
 .slogan {
@@ -305,7 +360,9 @@ body {
   letter-spacing: 1.5px;
   line-height: 1.15;
   text-transform: uppercase;
-  text-shadow: 0 0 7px rgba(255, 79, 216, .95), 0 0 20px rgba(255, 0, 170, .55);
+  text-shadow:
+    0 0 7px rgba(255, 79, 216, .95),
+    0 0 20px rgba(255, 0, 170, .55);
 }
 
 .dj {
@@ -319,20 +376,37 @@ body {
 }
 
 @keyframes djGlow {
-  from { box-shadow: 0 0 15px rgba(0, 238, 255, .65); }
-  to { box-shadow: 0 0 38px rgba(255, 0, 200, .8); }
+  from {
+    box-shadow: 0 0 15px rgba(0, 238, 255, .65);
+  }
+
+  to {
+    box-shadow: 0 0 38px rgba(255, 0, 200, .8);
+  }
 }
 
-/* BUTTONS */
-.festival-button, .comment-submit {
+/* =========================================
+   BUTTONS
+========================================= */
+
+.festival-button,
+.comment-submit {
   border: 1px solid rgba(255, 190, 245, .7);
   color: #fff;
-  background: linear-gradient(110deg, #ff0066, #a000ff 68%, #5b36ff);
+  background: linear-gradient(
+    110deg,
+    #ff0066,
+    #a000ff 68%,
+    #5b36ff
+  );
   font-family: 'Space Grotesk', sans-serif;
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 0 18px rgba(255, 0, 170, .48);
-  transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+  transition:
+    transform .18s ease,
+    box-shadow .18s ease,
+    opacity .18s ease;
 }
 
 .festival-button {
@@ -347,12 +421,14 @@ body {
   letter-spacing: 1px;
 }
 
-.festival-button:hover, .comment-submit:hover {
+.festival-button:hover,
+.comment-submit:hover {
   transform: translateY(-2px) scale(1.03);
   box-shadow: 0 0 28px rgba(255, 0, 200, .75);
 }
 
-.festival-button:disabled, .comment-submit:disabled {
+.festival-button:disabled,
+.comment-submit:disabled {
   cursor: wait;
   opacity: .65;
   transform: none;
@@ -369,8 +445,13 @@ body {
 }
 
 @keyframes cheers {
-  from { transform: rotate(-10deg) scale(1); }
-  to { transform: rotate(10deg) scale(1.17); }
+  from {
+    transform: rotate(-10deg) scale(1);
+  }
+
+  to {
+    transform: rotate(10deg) scale(1.17);
+  }
 }
 
 .music-status {
@@ -388,7 +469,10 @@ body {
   letter-spacing: 3px;
 }
 
-/* COMMENTS */
+/* =========================================
+   COMMENTS
+========================================= */
+
 .comments-section {
   position: relative;
   z-index: 5;
@@ -403,8 +487,13 @@ body {
   backdrop-filter: blur(12px);
 }
 
-.comments-heading { text-align: center; }
-.comments-icon { font-size: 28px; }
+.comments-heading {
+  text-align: center;
+}
+
+.comments-icon {
+  font-size: 28px;
+}
 
 .section-kicker {
   margin: 8px 0 2px;
@@ -443,7 +532,8 @@ body {
   font-weight: 700;
 }
 
-.comment-form input, .comment-form textarea {
+.comment-form input,
+.comment-form textarea {
   display: block;
   width: 100%;
   margin: 0 0 15px;
@@ -462,12 +552,14 @@ body {
   resize: vertical;
 }
 
-.comment-form input:focus, .comment-form textarea:focus {
+.comment-form input:focus,
+.comment-form textarea:focus {
   border-color: var(--cyan);
   box-shadow: 0 0 0 3px rgba(120, 247, 255, .1);
 }
 
-.comment-form input::placeholder, .comment-form textarea::placeholder {
+.comment-form input::placeholder,
+.comment-form textarea::placeholder {
   color: #9387ab;
 }
 
@@ -478,7 +570,8 @@ body {
   gap: 12px;
 }
 
-.comment-form-bottom small, .comments-footnote {
+.comment-form-bottom small,
+.comments-footnote {
   color: #a99dbc;
   font-size: 11px;
 }
@@ -573,34 +666,54 @@ body {
   line-height: 1.5;
 }
 
-/* MOBILE */
+/* =========================================
+   MOBILE
+========================================= */
+
 @media (max-width: 600px) {
-  #visualizer { height: 125px; }
+  #visualizer {
+    height: 125px;
+  }
 
   .stage {
     min-height: 100svh;
     padding: 45px 15px 160px;
   }
 
-  .slogan { max-width: 340px; }
+  .slogan {
+    max-width: 340px;
+  }
 
-  .comments-section { padding: 20px 15px; }
+  .comments-section {
+    padding: 20px 15px;
+  }
 
-  .comment-form { padding: 14px; }
+  .comment-form {
+    padding: 14px;
+  }
 
   .comment-form-bottom {
     align-items: flex-start;
     flex-direction: column;
   }
 
-  .comment-submit { align-self: flex-end; }
+  .comment-submit {
+    align-self: flex-end;
+  }
 
-  .intro-content { padding: 22px 12px; }
+  .intro-content {
+    padding: 22px 12px;
+  }
 }
 
-/* REDUCED MOTION */
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     scroll-behavior: auto !important;
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
