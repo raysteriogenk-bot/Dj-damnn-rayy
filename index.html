@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-C5C6EWD2PG"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-C5C6EWD2PG');
+  </script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080611">
+  <meta name="description" content="DJ DAMNNRAY Festival — feel the music, follow the beat.">
+  <title>DJ DAMNNRAY FESTIVAL</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+  <!-- Intro overlay: GIF background only appears before entering the festival -->
+  <section id="introScreen" class="intro-screen" aria-label="Festival introduction">
+    <div class="intro-shade" aria-hidden="true"></div>
+    <div class="intro-content">
+      <p class="intro-eyebrow">DJ DAMNNRAY PRESENTS</p>
+      <p class="intro-warning" role="heading" aria-level="1">⚠️ CAUTION!</p>
+      <h2 class="intro-title">USE EARPHONES</h2>
+      <p class="intro-subtitle">FOR THE BEST EXPERIENCE 🎧</p>
+      <p class="intro-note">GET READY TO FEEL THE BEAT</p>
+      <button id="enterFestivalButton" class="enter-button" type="button">
+        ENTER THE FESTIVAL <span aria-hidden="true">🔥</span>
+      </button>
+      <p class="intro-timer">Festival entrance · 3 seconds</p>
+    </div>
+    <div class="intro-progress" aria-hidden="true"><span></span></div>
+  </section>
+
+  <!-- Background festival -->
+  <div class="crowd" aria-hidden="true"></div>
+
+  <!-- Festival effects -->
+  <canvas id="lasers" aria-hidden="true"></canvas>
+  <canvas id="fireworks" aria-hidden="true"></canvas>
+  <canvas id="visualizer" aria-hidden="true"></canvas>
+
+  <!-- Main stage -->
+  <main class="stage">
+    <div class="stage-content">
+      <p class="festival-label">
+        <span class="live-dot"></span>
+        WELCOME TO THE FESTIVAL
+      </p>
+
+      <h1 class="title">DJ DAMNNRAY</h1>
+      <p class="slogan">If You Not Happy Bring Your Soul To Me!</p>
+
+      <img src="./dj.png" class="dj" alt="DJ DAMNNRAY" fetchpriority="high">
+
+      <button id="startButton" class="festival-button" type="button">
+        <span id="buttonText">GET STARTED</span>
+        <span class="cheers-logo" aria-hidden="true">🥂</span>
+        <span class="cheers-text">CHEERS!</span>
+      </button>
+
+      <p id="musicStatus" class="music-status" role="status" aria-live="polite">
+        Tekan GET STARTED untuk memulai musik dan efek festival.
+      </p>
+
+      <p class="festival-caption">FEEL THE MUSIC · FOLLOW THE BEAT</p>
+    </div>
+  </main>
+
+  <!-- Public comments -->
+  <section class="comments-section" id="comments" aria-labelledby="comments-title">
+    <div class="comments-heading">
+      <span class="comments-icon" aria-hidden="true">💬</span>
+      <p class="section-kicker">JOIN THE CROWD</p>
+      <h2 id="comments-title">FESTIVAL COMMENTS</h2>
+      <p>Tinggalkan cerita dan energi terbaikmu di sini.</p>
+    </div>
+
+    <form id="commentForm" class="comment-form">
+      <label for="commentName">Nama / nickname</label>
+      <input id="commentName" name="name" type="text" minlength="2" maxlength="24"
+        placeholder="Contoh: Ray" autocomplete="nickname" required>
+
+      <label for="commentMessage">Komentar kamu</label>
+      <textarea id="commentMessage" name="message" rows="4" minlength="2" maxlength="500"
+        placeholder="Tulis vibes kamu di sini... (maks. 500 karakter)" required></textarea>
+
+      <div class="comment-form-bottom">
+        <small>Kamu tidak perlu membuat akun atau login.</small>
+        <button id="commentSubmit" class="comment-submit" type="submit">KIRIM KOMENTAR</button>
+      </div>
+
+      <p id="commentStatus" class="comment-status" role="status" aria-live="polite">
+        Menghubungkan ke kolom komentar...
+      </p>
+    </form>
+
+    <div class="comments-list-heading">
+      <h3>THE CROWD SAYS</h3>
+      <span id="commentCount">0 komentar</span>
+    </div>
+
+    <div id="commentList" class="comment-list" aria-live="polite">
+      <p class="comments-empty">Komentar akan muncul di sini.</p>
+    </div>
+
+    <p class="comments-footnote">
+      Komentar publik ditampilkan untuk semua pengunjung.
+      Jangan membagikan informasi pribadi.
+    </p>
+  </section>
+
+  <audio id="music" src="./music.mp3" preload="auto" playsinline>
+    Browser kamu tidak mendukung pemutar audio.
+  </audio>
+
+  <script src="./script.js" type="module"></script>
+</body>
+</html>
