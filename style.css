@@ -31,7 +31,7 @@ body {
   padding: 28px 20px;
   isolation: isolate;
   background-color: #080611;
-  background-image: url("./assets/damnnray_new_year_drone_portrait.gif");
+  background-image: url("./damnnray_new_year_drone_portrait.gif");
   background-position: center center;
   background-size: cover;
   background-repeat: no-repeat;
@@ -413,7 +413,6 @@ body {
   border-radius: 13px;
   background: rgba(255, 255, 255, .045);
 }
-/* Match the class names created by script.js */
 .comment-card-header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .comment-author { color: var(--cyan); font-size: 13px; font-weight: 800; overflow-wrap: anywhere; }
 .comment-date { flex: 0 0 auto; color: #988cae; font-size: 10px; }
